@@ -4,7 +4,11 @@ import { TeamType, AbacAccessOperation, AbacObjectType } from '@rocket.chat/core
 import type { IUser, ITeam, IRoom } from '@rocket.chat/core-typings';
 import { Subscriptions, Rooms, TeamMember, Team, Users } from '@rocket.chat/models';
 
+import { Logger } from '@rocket.chat/logger';
+
 import { canAccessRoomLivechat } from './canAccessRoomLivechat';
+
+const logger = new Logger('Authorization');
 
 async function canAccessPublicRoom(user?: IUser): Promise<boolean> {
 	if (!user?._id) {
@@ -124,9 +128,7 @@ export const canAccessRoom: RoomAccessValidator = async (room, user, extraData):
 			throw new Error('User not found');
 		}
 
-		if (process.env.NODE_ENV === 'development') {
-			console.log('User converted to full IUser object');
-		}
+		logger.debug('User converted to full IUser object');
 	}
 
 	for await (const roomAccessValidator of roomAccessValidators) {
